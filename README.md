@@ -4,7 +4,16 @@ Brief: Program to analyze spatial relationships between rectangles
 
 ## Requirements
 
-<!-- todo -->
+- Python 3.11 or newer
+
+## Setup
+
+```
+python3 --version   # must be 3.11 or newer
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
 ## Running the program
 
@@ -12,7 +21,11 @@ Brief: Program to analyze spatial relationships between rectangles
 
 ## Running the tests
 
-<!-- todo -->
+With the virtual environment active:
+
+```
+pytest
+```
 
 ## Assumptions and Spec
 
