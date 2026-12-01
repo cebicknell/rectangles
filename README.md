@@ -52,10 +52,15 @@ Given some open-endedness in the definitions and modeling for rectangle relation
 
 1. <b>The model uses a 2D, coordinate space layout.</b>
 2. <b>Valid coordinates in this model are integers.</b>
+
    explain: Units are arbitrary. One integer step is treated as the smallest unit, since only the relative positions matter. Integers keep input validation, tests, and output simple.
+
 3. <b>Rectangles are rotationally aligned with the axes.</b>
+
    explain: The sides of valid rectangles are parallel to the x and y axes. This is a decision for the scope of the problem, since the spec does not mention the possibility or restriction of rotation and every appendix example is of two rectangles that are axis-aligned. This is a candidate for potential expansion.
+
 4. <b>A rectangle can then be defined by 2 points.</b>
+
    explain: What follows from 1 and 3 is that a rectangle for this spatial analysis can be defined by the coordinates of its bottom left corner and its top right corner.
 
 ### Relationship Definitions
@@ -63,11 +68,17 @@ Given some open-endedness in the definitions and modeling for rectangle relation
 Note: There are a few possible interpretations of the definitions, specifically how they apply in certain edge cases. I've chosen an interpretation in which the intersection, containment, and adjacency definitions are not mutually exclusive.
 
 1. <b>Intersection: Any single point shared between a pair of sides from two rectangles. This includes corners touching with no other positive side sharing.</b>
+
    explain: Counting all the cases of shared single points as intersection. Adjacent sides could in theory be considered intersection, but I have decided to separate them and return the relevant overlap for shared sides in the adjacency result only. That includes the endpoints of a shared side, so those points are not also reported as intersections with the perpendicular sides.
+
 2. <b>Containment: Any two rectangles where one is fully "covered" by the other. This includes when they share one or more sides.</b>
+
    explain: In addition to rectangles in which one's boundaries are strictly "outside" the other's, this also counts those where the boundaries share a line. In other words an adjacency-containment case. This case is not shown in the appendix but there is no clarification on the boundary condition for definition of "wholly contained" (ie whether the comparison is > or >=).
+
 3. <b>Adjacency: Any sharing of part of a side between rectangles (more than a single point), even when their interiors overlap.</b>
+
    explain: The spec's adjacency definition only mentions the sharing of a side. Appendix 3 does only show adjacency cases where the rectangles themselves do not overlap, but this model will consider all cases, and specify the adjacent-contained and adjacent-intersecting rectangles with the relevant overlap details.
+
 4. <b>Equal Rectangles: Rectangles with the same corner coordinates.</b>
 
 ### Resulting Requirements
@@ -83,5 +94,3 @@ Note: There are a few possible interpretations of the definitions, specifically 
      - Sub-line will say which rectangle's side is completely overlapped by the other's side.
    - <b>Equality:</b> Equal rectangles are reported under containment as equal, since each contains the other. Their adjacency result lists all four sides as proper, since they share every side in full.
    - <b>Disjoint:</b> When none of the above apply, the program will return that the rectangles are disjoint.
-
-Written by: Corey Bicknell
