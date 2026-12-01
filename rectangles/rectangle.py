@@ -26,6 +26,24 @@ class Segment:
     high_endpoint: int
     fixed_coordinate: int
 
+    def overlap(self, other: "Segment") -> "Segment | None":
+        """Return the stretch where self and other lie on top of each other, or
+        None. Segments on different lines, or that only touch at an endpoint do not overlap.
+        """
+        if self.orientation != other.orientation or self.fixed_coordinate != other.fixed_coordinate:
+            return None
+
+        max_low = max(self.low_endpoint, other.low_endpoint)
+        min_high = min(self.high_endpoint, other.high_endpoint)
+        if min_high <= max_low:  # no overlap, or they meet at a single point
+            return None
+
+        # orientation and fixed coordinate were confirmed equal between self and other above
+        return Segment(orientation=self.orientation,
+                       low_endpoint=max_low,
+                       high_endpoint=min_high,
+                       fixed_coordinate=self.fixed_coordinate)
+
 
 @dataclass(frozen=True)
 class Rectangle:

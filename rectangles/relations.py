@@ -99,3 +99,41 @@ class SharedSide:
             if self.covered is not None:
                 raise ValueError(
                     "Non Sub-line adjacency must have a None covered field")
+
+
+def side_share(sa: Segment, sb: Segment) -> SharedSide | None:
+    """Return how two sides share a stretch of line, or None if they don't.
+
+    The overlap is the part of the line both sides cover. The AdjacencyKind
+    comes from if the overlap segment equals both sides (proper), one side (sub-line,
+    and that side is "covered"), or neither side (partial), with no overlap meaning
+    no adjancency.
+    """
+
+    side_overlap = sa.overlap(sb)
+    if side_overlap is None:
+        return None
+
+    if side_overlap == sa and side_overlap == sb:
+        return SharedSide(side_overlap, AdjacencyKind.PROPER)
+    if side_overlap == sa:
+        return SharedSide(side_overlap, AdjacencyKind.SUB_LINE, covered="a")
+    if side_overlap == sb:
+        return SharedSide(side_overlap, AdjacencyKind.SUB_LINE, covered="b")
+    return SharedSide(side_overlap, AdjacencyKind.PARTIAL)
+
+
+def adjacency(ra: Rectangle, rb: Rectangle) -> set[SharedSide]:
+    """Return the set of shared sides the rectangles have, including the kind
+    of adjacency for each. Empty if no adjacency.
+    """
+    shared_sides: set[SharedSide] = set()
+    for a_sides, b_sides in ((ra.vertical_sides, rb.vertical_sides),
+                             (ra.horizontal_sides, rb.horizontal_sides)):
+        for a_side in a_sides:
+            for b_side in b_sides:
+                share = side_share(a_side, b_side)
+                if share is not None:
+                    shared_sides.add(share)
+
+    return shared_sides
