@@ -1,7 +1,7 @@
 from typing import Literal, TypeAlias
 from dataclasses import dataclass
 from enum import Enum
-from .rectangle import Rectangle, Point, Segment
+from .geometry import Rectangle, Point, Segment
 
 
 def corner_touch(ra: Rectangle, rb: Rectangle) -> Point | None:

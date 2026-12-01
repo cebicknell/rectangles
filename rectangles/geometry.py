@@ -1,3 +1,10 @@
+"""Basic geometry types: points, axis-aligned line segments, and axis-aligned
+rectangles with integer coordinates.
+
+These hold only plain geometry that is true regardless of this project's spec.
+The spec's rules for intersection, containment and adjacency live in
+relations.py.
+"""
 from dataclasses import dataclass
 from typing import Self
 from enum import Enum
