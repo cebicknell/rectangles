@@ -1,3 +1,6 @@
+from typing import Literal, TypeAlias
+from dataclasses import dataclass
+from enum import Enum
 from .rectangle import Rectangle, Point, Side
 
 
@@ -50,3 +53,37 @@ def intersection(ra: Rectangle, rb: Rectangle) -> set[Point]:
                     intersect_points.add(intersect_point)
 
     return intersect_points
+
+
+class Containment(Enum):
+    A_CONTAINS_B = "a_contains_b"
+    B_CONTAINS_A = "b_contains_a"
+    EQUAL = "equal"  # each contains the other
+
+
+class AdjacencyKind(Enum):
+    PROPER = "proper"
+    SUB_LINE = "sub_line"
+    PARTIAL = "partial"
+
+
+AorB: TypeAlias = Literal["a", "b"]
+
+
+@dataclass(frozen=True)
+class SharedSide:
+    side: Side
+    kind: AdjacencyKind
+    # Sub-line only: "a" or "b", whichever rectangle's side lies entirely
+    # within the other's side. None for proper and partial.
+    covered: AorB | None = None
+
+    def __post_init__(self):
+        if self.kind == AdjacencyKind.SUB_LINE:
+            if self.covered == None:
+                raise ValueError(
+                    "Sub-line adjacency must have a non-None covered field")
+        else:
+            if self.covered is not None:
+                raise ValueError(
+                    "Non Sub-line adjacency must have a None covered field")
