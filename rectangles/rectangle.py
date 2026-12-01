@@ -59,6 +59,13 @@ class Rectangle:
             raise ValueError(
                 "Bottom-left y-coordinate must be less than top-right y-coordinate (height must be positive)")
 
+    def contains(self, other: "Rectangle") -> bool:
+        """Returns if self fully contains (covers) other"""
+        return (self.x_min <= other.x_min
+                and self.x_max >= other.x_max
+                and self.y_min <= other.y_min
+                and self.y_max >= other.y_max)
+
     @property
     def bottom_left_corner(self) -> Point:
         return Point(self.x_min, self.y_min)

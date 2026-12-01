@@ -61,6 +61,18 @@ class Containment(Enum):
     EQUAL = "equal"  # each contains the other
 
 
+def containment(ra: Rectangle, rb: Rectangle) -> Containment | None:
+    """Return which rectangle contains the other, edges included, EQUAL if they are identical, or None"""
+
+    if ra == rb:
+        return Containment.EQUAL
+    if ra.contains(rb):
+        return Containment.A_CONTAINS_B
+    if rb.contains(ra):
+        return Containment.B_CONTAINS_A
+    return None
+
+
 class AdjacencyKind(Enum):
     PROPER = "proper"
     SUB_LINE = "sub_line"
