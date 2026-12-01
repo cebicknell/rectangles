@@ -33,6 +33,14 @@ class Segment:
     high_endpoint: int
     fixed_coordinate: int
 
+    @classmethod
+    def vertical(cls, x: int, y_low: int, y_high: int) -> Self:
+        return cls(cls.Orientation.VERTICAL, y_low, y_high, x)
+
+    @classmethod
+    def horizontal(cls, y: int, x_low: int, x_high: int) -> Self:
+        return cls(cls.Orientation.HORIZONTAL, x_low, x_high, y)
+
     def overlap(self, other: "Segment") -> "Segment | None":
         """Return the stretch where self and other lie on top of each other, or
         None. Segments on different lines, or that only touch at an endpoint do not overlap.
@@ -110,29 +118,11 @@ class Rectangle:
         return Point(self.x_max, self.y_min)
 
     @property
-    def left_side(self) -> Segment:
-        return Segment(orientation=Segment.Orientation.VERTICAL, low_endpoint=self.y_min,
-                       high_endpoint=self.y_max, fixed_coordinate=self.x_min)
-
-    @property
-    def right_side(self) -> Segment:
-        return Segment(orientation=Segment.Orientation.VERTICAL, low_endpoint=self.y_min,
-                       high_endpoint=self.y_max, fixed_coordinate=self.x_max)
-
-    @property
-    def bottom_side(self) -> Segment:
-        return Segment(orientation=Segment.Orientation.HORIZONTAL, low_endpoint=self.x_min,
-                       high_endpoint=self.x_max, fixed_coordinate=self.y_min)
-
-    @property
-    def top_side(self) -> Segment:
-        return Segment(orientation=Segment.Orientation.HORIZONTAL, low_endpoint=self.x_min,
-                       high_endpoint=self.x_max, fixed_coordinate=self.y_max)
-
-    @property
     def vertical_sides(self) -> tuple[Segment, Segment]:
-        return self.left_side, self.right_side
+        return (Segment.vertical(x=self.x_min, y_low=self.y_min, y_high=self.y_max),
+                Segment.vertical(x=self.x_max, y_low=self.y_min, y_high=self.y_max))
 
     @property
     def horizontal_sides(self) -> tuple[Segment, Segment]:
-        return self.bottom_side, self.top_side
+        return (Segment.horizontal(y=self.y_min, x_low=self.x_min, x_high=self.x_max),
+                Segment.horizontal(y=self.y_max, x_low=self.x_min, x_high=self.x_max))
