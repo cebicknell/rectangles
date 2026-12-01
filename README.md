@@ -81,7 +81,7 @@ Note: There are a few possible interpretations of the definitions, specifically 
    - <b>Containment:</b> Will return which input rectangle contains the other.
    - <b>Adjacency:</b> Will return the shared side(s) and the sub-classification of adjacency for each shared side (proper, sub-line, partial).
      - Sub-line will say which rectangle's side is completely overlapped by the other's side.
-   - <b>Equality:</b> Since equal rectangles always contain each other and share all four sides, the result will report only that they are equal and will omit the adjacency and containment results.
+   - <b>Equality:</b> Equal rectangles are reported under containment as equal, since each contains the other. Their adjacency result lists all four sides as proper, since they share every side in full.
    - <b>Disjoint:</b> When none of the above apply, the program will return that the rectangles are disjoint.
 
 Written by: Corey Bicknell

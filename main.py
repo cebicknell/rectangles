@@ -60,14 +60,7 @@ def describe_shared_side(s: SharedSide) -> str:
 
 
 def report(a: Rectangle, b: Rectangle) -> str:
-    """Return the text listing every relation between a and b.
-
-    Equal rectangles are reported only as equal. They also contain each other
-    and share all four sides, but listing that would add nothing.
-    """
-    if a == b:
-        return "Equal: a and b are the same rectangle"
-
+    """Return the text listing every relation between a and b."""
     lines: list[str] = []
     points = intersection(a, b)
     if points:
@@ -75,7 +68,10 @@ def report(a: Rectangle, b: Rectangle) -> str:
                      ", ".join(describe_point(p) for p in sorted(points, key=lambda p: (p.x, p.y))))
 
     contained = containment(a, b)
-    if contained == Containment.A_CONTAINS_B:
+    if contained == Containment.EQUAL:
+        lines.append(
+            "Containment: a and b are equal (each contains the other)")
+    elif contained == Containment.A_CONTAINS_B:
         lines.append("Containment: a contains b")
     elif contained == Containment.B_CONTAINS_A:
         lines.append("Containment: b contains a")
