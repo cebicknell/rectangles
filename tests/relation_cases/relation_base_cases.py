@@ -100,6 +100,8 @@ BASE_CASES = [
     ),
     # --- Touching from outside.
     # (meets, meets) a's top-right corner touches b's bottom-left corner.
+    # Note: based on our README definitions about intersection and adjacency, corner touches
+    # are considered intersection only.
     Case(
         name="corner-touch",
         a=Rectangle(0, 0, 2, 2),
@@ -167,6 +169,15 @@ BASE_CASES = [
         adjacency=frozenset(),
     ),
     # (overlaps, starts) Overlapping, sharing part of the bottom side; a's top crosses b's left.
+    # Note: this case's intersection result is relevant to the rule in the README definition
+    # surrounding intersection of shared sides. These rectangles make perpendicular contact
+    # with each other at 3 points: (0,2), (3,0), and (2,2). However because (0,2) and (3,0)
+    # sit on the overlap segment of the side-share (adjacency) of the two rectangles, they
+    # are not counted in the intersection result.
+    # Other cases that have possible intersection results that are excluded by this rule are:
+    # 'proper', 'overlap-share-top-and-bottom', 'overlap-share-one-side', 'l-shape',
+    # 'poke-through-flush'... or any other case of adjacency with no overlap, or adjacency with
+    # containment
     Case(
         name="overlap-share-one-side",
         a=Rectangle(0, 0, 3, 2),
