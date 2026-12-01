@@ -23,11 +23,14 @@ to calculate the actual relationships between any axis-aligned rectangles is com
 on this math or generation. 
 """
 from dataclasses import dataclass
-from rectangles import Point, Rectangle, Side, Containment, AdjacencyKind, SharedSide
+from rectangles import Point, Rectangle, Segment, Containment, AdjacencyKind, SharedSide
 
 
 @dataclass(frozen=True)
 class Case:
+    """Test case of two input rectangles and the expected intersection,
+    containment, and adjacency results based on their relative positions.
+    """
     name: str
     a: Rectangle
     b: Rectangle
@@ -36,8 +39,8 @@ class Case:
     adjacency: frozenset[SharedSide]
 
 
-V = Side.Orientation.VERTICAL
-H = Side.Orientation.HORIZONTAL
+V = Segment.Orientation.VERTICAL
+H = Segment.Orientation.HORIZONTAL
 
 BASE_CASES = [
     # --- Disjoint: every one expects nothing.
@@ -113,7 +116,7 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=2, high_endpoint=3,
+            SharedSide(Segment(V, low_endpoint=2, high_endpoint=3,
                        fixed_coordinate=2), AdjacencyKind.PARTIAL),
         }),
     ),
@@ -125,7 +128,7 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=0, high_endpoint=2,
+            SharedSide(Segment(V, low_endpoint=0, high_endpoint=2,
                        fixed_coordinate=2), AdjacencyKind.SUB_LINE, covered="a"),
         }),
     ),
@@ -137,7 +140,7 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=1, high_endpoint=2,
+            SharedSide(Segment(V, low_endpoint=1, high_endpoint=2,
                        fixed_coordinate=2), AdjacencyKind.SUB_LINE, covered="a"),
         }),
     ),
@@ -149,7 +152,7 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=0, high_endpoint=4,
+            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
                        fixed_coordinate=2), AdjacencyKind.PROPER),
         }),
     ),
@@ -171,7 +174,7 @@ BASE_CASES = [
         intersection=frozenset({Point(2, 2)}),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(H, low_endpoint=2, high_endpoint=3,
+            SharedSide(Segment(H, low_endpoint=2, high_endpoint=3,
                        fixed_coordinate=0), AdjacencyKind.PARTIAL),
         }),
     ),
@@ -192,9 +195,9 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(H, low_endpoint=2, high_endpoint=3,
+            SharedSide(Segment(H, low_endpoint=2, high_endpoint=3,
                        fixed_coordinate=0), AdjacencyKind.PARTIAL),
-            SharedSide(Side(H, low_endpoint=2, high_endpoint=3,
+            SharedSide(Segment(H, low_endpoint=2, high_endpoint=3,
                        fixed_coordinate=4), AdjacencyKind.PARTIAL),
         }),
     ),
@@ -206,9 +209,9 @@ BASE_CASES = [
         intersection=frozenset({Point(2, 2)}),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=0, high_endpoint=2,
+            SharedSide(Segment(V, low_endpoint=0, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="b"),
-            SharedSide(Side(H, low_endpoint=0, high_endpoint=2,
+            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
         }),
     ),
@@ -220,7 +223,7 @@ BASE_CASES = [
         intersection=frozenset({Point(2, 1), Point(2, 2)}),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=1, high_endpoint=2,
+            SharedSide(Segment(V, low_endpoint=1, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="b"),
         }),
     ),
@@ -243,9 +246,9 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=0, high_endpoint=2,
+            SharedSide(Segment(V, low_endpoint=0, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
-            SharedSide(Side(H, low_endpoint=0, high_endpoint=2,
+            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
         }),
     ),
@@ -257,7 +260,7 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=1, high_endpoint=2,
+            SharedSide(Segment(V, low_endpoint=1, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
         }),
     ),
@@ -269,11 +272,11 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=0, high_endpoint=4,
+            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
                        fixed_coordinate=0), AdjacencyKind.PROPER),
-            SharedSide(Side(H, low_endpoint=0, high_endpoint=2,
+            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
-            SharedSide(Side(H, low_endpoint=0, high_endpoint=2,
+            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
                        fixed_coordinate=4), AdjacencyKind.SUB_LINE, covered="a"),
         }),
     ),
@@ -294,9 +297,9 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Side(H, low_endpoint=1, high_endpoint=2,
+            SharedSide(Segment(H, low_endpoint=1, high_endpoint=2,
                        fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
-            SharedSide(Side(H, low_endpoint=1, high_endpoint=2,
+            SharedSide(Segment(H, low_endpoint=1, high_endpoint=2,
                        fixed_coordinate=4), AdjacencyKind.SUB_LINE, covered="a"),
         }),
     ),
@@ -309,13 +312,13 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.EQUAL,
         adjacency=frozenset({
-            SharedSide(Side(V, low_endpoint=0, high_endpoint=4,
+            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
                        fixed_coordinate=0), AdjacencyKind.PROPER),
-            SharedSide(Side(H, low_endpoint=0, high_endpoint=4,
+            SharedSide(Segment(H, low_endpoint=0, high_endpoint=4,
                        fixed_coordinate=0), AdjacencyKind.PROPER),
-            SharedSide(Side(H, low_endpoint=0, high_endpoint=4,
+            SharedSide(Segment(H, low_endpoint=0, high_endpoint=4,
                        fixed_coordinate=4), AdjacencyKind.PROPER),
-            SharedSide(Side(V, low_endpoint=0, high_endpoint=4,
+            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
                        fixed_coordinate=4), AdjacencyKind.PROPER),
         }),
     ),

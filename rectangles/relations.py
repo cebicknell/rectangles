@@ -1,7 +1,7 @@
 from typing import Literal, TypeAlias
 from dataclasses import dataclass
 from enum import Enum
-from .rectangle import Rectangle, Point, Side
+from .rectangle import Rectangle, Point, Segment
 
 
 def corner_touch(ra: Rectangle, rb: Rectangle) -> Point | None:
@@ -21,7 +21,7 @@ def corner_touch(ra: Rectangle, rb: Rectangle) -> Point | None:
     return None
 
 
-def side_intersection(vert: Side, horiz: Side) -> Point | None:
+def side_intersection(vert: Segment, horiz: Segment) -> Point | None:
     """Given a vertical side and horizontal side, return the point of intersection if it exists, or else return None
 
     Uses a strict comparison because our definition of intersection excludes any point that is the end of a
@@ -84,7 +84,7 @@ AorB: TypeAlias = Literal["a", "b"]
 
 @dataclass(frozen=True)
 class SharedSide:
-    side: Side
+    overlap: Segment
     kind: AdjacencyKind
     # Sub-line only: "a" or "b", whichever rectangle's side lies entirely
     # within the other's side. None for proper and partial.
@@ -92,7 +92,7 @@ class SharedSide:
 
     def __post_init__(self):
         if self.kind == AdjacencyKind.SUB_LINE:
-            if self.covered == None:
+            if self.covered is None:
                 raise ValueError(
                     "Sub-line adjacency must have a non-None covered field")
         else:

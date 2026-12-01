@@ -10,11 +10,13 @@ class Point:
 
 
 @dataclass(frozen=True)
-class Side:
-    """A horizontal or vertical side of a rectangle.
+class Segment:
+    """A horizontal or vertical line segment.
 
-    fixed_coordinate is the x of a vertical side or the y of a horizontal side.
-    The side runs from low_endpoint to high_endpoint along the other axis.
+    fixed_coordinate is the x of a vertical segment or the y of a horizontal segment.
+    The segment runs from low_endpoint to high_endpoint along the other axis.
+
+    Used to represent rectangle sides and side overlaps.
     """
     class Orientation(Enum):
         HORIZONTAL = "horizontal"
@@ -83,29 +85,29 @@ class Rectangle:
         return Point(self.x_max, self.y_min)
 
     @property
-    def left_side(self) -> Side:
-        return Side(orientation=Side.Orientation.VERTICAL, low_endpoint=self.y_min,
-                    high_endpoint=self.y_max, fixed_coordinate=self.x_min)
+    def left_side(self) -> Segment:
+        return Segment(orientation=Segment.Orientation.VERTICAL, low_endpoint=self.y_min,
+                       high_endpoint=self.y_max, fixed_coordinate=self.x_min)
 
     @property
-    def right_side(self) -> Side:
-        return Side(orientation=Side.Orientation.VERTICAL, low_endpoint=self.y_min,
-                    high_endpoint=self.y_max, fixed_coordinate=self.x_max)
+    def right_side(self) -> Segment:
+        return Segment(orientation=Segment.Orientation.VERTICAL, low_endpoint=self.y_min,
+                       high_endpoint=self.y_max, fixed_coordinate=self.x_max)
 
     @property
-    def bottom_side(self) -> Side:
-        return Side(orientation=Side.Orientation.HORIZONTAL, low_endpoint=self.x_min,
-                    high_endpoint=self.x_max, fixed_coordinate=self.y_min)
+    def bottom_side(self) -> Segment:
+        return Segment(orientation=Segment.Orientation.HORIZONTAL, low_endpoint=self.x_min,
+                       high_endpoint=self.x_max, fixed_coordinate=self.y_min)
 
     @property
-    def top_side(self) -> Side:
-        return Side(orientation=Side.Orientation.HORIZONTAL, low_endpoint=self.x_min,
-                    high_endpoint=self.x_max, fixed_coordinate=self.y_max)
+    def top_side(self) -> Segment:
+        return Segment(orientation=Segment.Orientation.HORIZONTAL, low_endpoint=self.x_min,
+                       high_endpoint=self.x_max, fixed_coordinate=self.y_max)
 
     @property
-    def vertical_sides(self) -> tuple[Side, Side]:
+    def vertical_sides(self) -> tuple[Segment, Segment]:
         return self.left_side, self.right_side
 
     @property
-    def horizontal_sides(self) -> tuple[Side, Side]:
+    def horizontal_sides(self) -> tuple[Segment, Segment]:
         return self.bottom_side, self.top_side

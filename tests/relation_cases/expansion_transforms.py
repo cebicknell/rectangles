@@ -2,11 +2,11 @@
 
 from dataclasses import replace
 
-from rectangles import Point, Rectangle, Side, Containment, AorB
+from rectangles import Point, Rectangle, Segment, Containment, AorB
 from relation_cases.relation_base_cases import Case
 
-V = Side.Orientation.VERTICAL
-H = Side.Orientation.HORIZONTAL
+V = Segment.Orientation.VERTICAL
+H = Segment.Orientation.HORIZONTAL
 
 
 # --- Rotation: 90 degrees counterclockwise around the origin, (x, y) -> (-y, x)
@@ -19,16 +19,16 @@ def rotate_rectangle(r: Rectangle) -> Rectangle:
     return Rectangle(-r.y_max, r.x_min, -r.y_min, r.x_max)
 
 
-def rotate_side(s: Side) -> Side:
+def rotate_side(s: Segment) -> Segment:
     if s.orientation == V:
         # A vertical side at x = f becomes a horizontal side at y = f.
         # Its y-range lo..hi becomes the x-range -hi..-lo.
-        return Side(H, low_endpoint=-s.high_endpoint, high_endpoint=-s.low_endpoint,
-                    fixed_coordinate=s.fixed_coordinate)
+        return Segment(H, low_endpoint=-s.high_endpoint, high_endpoint=-s.low_endpoint,
+                       fixed_coordinate=s.fixed_coordinate)
     # A horizontal side at y = f becomes a vertical side at x = -f.
     # Its x-range lo..hi becomes the y-range lo..hi.
-    return Side(V, low_endpoint=s.low_endpoint, high_endpoint=s.high_endpoint,
-                fixed_coordinate=-s.fixed_coordinate)
+    return Segment(V, low_endpoint=s.low_endpoint, high_endpoint=s.high_endpoint,
+                   fixed_coordinate=-s.fixed_coordinate)
 
 
 def rotate_case(c: Case) -> Case:
@@ -37,7 +37,7 @@ def rotate_case(c: Case) -> Case:
         a=rotate_rectangle(c.a),
         b=rotate_rectangle(c.b),
         intersection=frozenset(rotate_point(p) for p in c.intersection),
-        adjacency=frozenset(replace(s, side=rotate_side(s.side))
+        adjacency=frozenset(replace(s, overlap=rotate_side(s.overlap))
                             for s in c.adjacency),
         # Rotating doesn't change containment or adjacency types.
     )
@@ -53,7 +53,7 @@ def mirror_rectangle(r: Rectangle) -> Rectangle:
     return Rectangle(-r.x_max, r.y_min, -r.x_min, r.y_max)
 
 
-def mirror_side(s: Side) -> Side:
+def mirror_side(s: Segment) -> Segment:
     if s.orientation == V:
         # A vertical side at x = f moves to x = -f; its y-range is unchanged.
         return replace(s, fixed_coordinate=-s.fixed_coordinate)
@@ -67,7 +67,7 @@ def mirror_case(c: Case) -> Case:
         a=mirror_rectangle(c.a),
         b=mirror_rectangle(c.b),
         intersection=frozenset(mirror_point(p) for p in c.intersection),
-        adjacency=frozenset(replace(s, side=mirror_side(s.side))
+        adjacency=frozenset(replace(s, overlap=mirror_side(s.overlap))
                             for s in c.adjacency),
     )
 
