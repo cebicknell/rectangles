@@ -17,7 +17,24 @@ pip install -r requirements.txt
 
 ## Running the program
 
-<!-- todo -->
+With the virtual environment active, pass two rectangles. Each one is its bottom-left and top-right corners as four comma-separated integers, `x_min,y_min,x_max,y_max`. The first rectangle is called `a` in the output and the second `b`.
+
+```
+python main.py 0,0,2,4 0,0,4,2
+```
+
+```
+Intersection: (2, 2)
+Adjacency:
+  sub-line along y = 0, from x = 0 to x = 2 (a's side lies within b's)
+  sub-line along x = 0, from y = 0 to y = 2 (b's side lies within a's)
+```
+
+The program prints one line per relation that applies, or `Disjoint` if none do.
+
+- If a rectangle starts with a negative number, put `--` before the rectangles so it isn't read as an option: `python main.py -- -2,0,2,4 0,0,4,4`
+- `--draw` also prints a text picture of the two rectangles. It is a debugging aid, not part of the required output.
+- `python main.py --help` shows the full usage.
 
 ## Running the tests
 
