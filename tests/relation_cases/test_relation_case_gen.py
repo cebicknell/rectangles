@@ -3,6 +3,7 @@
 Checks that the generated test cases cover every way two axis-aligned
 rectangles can be placed relative to each other.
 """
+import pytest
 from enum import Enum, auto
 from relation_cases.expansion_transforms import expand
 from relation_cases.relation_base_cases import BASE_CASES
@@ -77,3 +78,36 @@ def test_cases_cover_all_169_configurations():
         for c in expand(BASE_CASES)
     }
     assert len(configurations) == 169
+
+
+@pytest.mark.manual
+def test_draw_base_cases():
+    """Not a real check: writes each base case's drawing and expected results
+    to base_case_drawings.txt (git-ignored), for reviewing the test data by eye.
+    Run with: pytest -m manual
+    """
+
+    from pathlib import Path
+    from main import describe_point, describe_shared_side
+    from util import draw
+    DRAWINGS_FILE = Path(__file__).parent / "base_case_drawings.txt"
+
+    blocks: list[str] = []
+    for case in BASE_CASES:
+        points = sorted(case.intersection, key=lambda p: (p.x, p.y))
+        shared = sorted(case.adjacency, key=lambda s: (s.overlap.orientation.value,
+                                                       s.overlap.fixed_coordinate,
+                                                       s.overlap.low_endpoint))
+        lines: list[str] = [
+            f"== {case.name} ==",
+            f"a = {case.a}",
+            f"b = {case.b}",
+            draw(case.a, case.b),
+            "intersection: " + (", ".join(describe_point(p)
+                                for p in points) or "none"),
+            f"containment: {case.containment.value if case.containment else 'none'}",
+            "adjacency:" + ("" if shared else " none"),
+        ]
+        lines += ["  " + describe_shared_side(s) for s in shared]
+        blocks.append("\n".join(lines))
+    DRAWINGS_FILE.write_text("\n\n".join(blocks) + "\n")

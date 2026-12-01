@@ -6,7 +6,8 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".", "tests"]
-addopts = "--mypy -x"
+addopts = "--mypy -x -m 'not manual'"
+markers = ["manual: opt-in tests, run with: pytest -m manual"]
 
 [tool.mypy]
 check_untyped_defs = true
