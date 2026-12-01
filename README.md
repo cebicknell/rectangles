@@ -45,7 +45,7 @@ Given some open-endedness in the definitions and modeling for rectangle relation
 
 Note: There are a few possible interpretations of the definitions, specifically how they apply in certain edge cases. I've chosen an interpretation in which the intersection, containment, and adjacency definitions are not mutually exclusive.
 
-1. <b>Intersection: Any single point shared between a pair of sides from two rectangles. This includes shared corners.</b>
+1. <b>Intersection: Any single point shared between a pair of sides from two rectangles. This includes corners touching with no other positive side sharing.</b>
    explain: Counting all the cases of shared single points as intersection. Adjacent sides could in theory be considered intersection, but I have decided to separate them and return the relevant overlap for shared sides in the adjacency result only. That includes the endpoints of a shared side, so those points are not also reported as intersections with the perpendicular sides.
 2. <b>Containment: Any two rectangles where one is fully "covered" by the other. This includes when they share one or more sides.</b>
    explain: In addition to rectangles in which one's boundaries are strictly "outside" the other's, this also counts those where the boundaries share a line. In other words an adjacency-containment case. This case is not shown in the appendix but there is no clarification on the boundary condition for definition of "wholly contained" (ie whether the comparison is > or >=).

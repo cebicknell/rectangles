@@ -1,11 +1,28 @@
 from dataclasses import dataclass
 from typing import Self
+from enum import Enum
 
 
 @dataclass(frozen=True)
 class Point:
     x: int
     y: int
+
+
+@dataclass(frozen=True)
+class Side:
+    """A horizontal or vertical side of a rectangle.
+
+    fixed_coordinate is the x of a vertical side or the y of a horizontal side.
+    The side runs from low_endpoint to high_endpoint along the other axis.
+    """
+    class Orientation(Enum):
+        HORIZONTAL = "horizontal"
+        VERTICAL = "vertical"
+    orientation: Orientation
+    low_endpoint: int
+    high_endpoint: int
+    fixed_coordinate: int
 
 
 @dataclass(frozen=True)
@@ -41,3 +58,47 @@ class Rectangle:
         if self.y_min >= self.y_max:
             raise ValueError(
                 "Bottom-left y-coordinate must be less than top-right y-coordinate (height must be positive)")
+
+    @property
+    def bottom_left_corner(self) -> Point:
+        return Point(self.x_min, self.y_min)
+
+    @property
+    def top_left_corner(self) -> Point:
+        return Point(self.x_min, self.y_max)
+
+    @property
+    def top_right_corner(self) -> Point:
+        return Point(self.x_max, self.y_max)
+
+    @property
+    def bottom_right_corner(self) -> Point:
+        return Point(self.x_max, self.y_min)
+
+    @property
+    def left_side(self) -> Side:
+        return Side(orientation=Side.Orientation.VERTICAL, low_endpoint=self.y_min,
+                    high_endpoint=self.y_max, fixed_coordinate=self.x_min)
+
+    @property
+    def right_side(self) -> Side:
+        return Side(orientation=Side.Orientation.VERTICAL, low_endpoint=self.y_min,
+                    high_endpoint=self.y_max, fixed_coordinate=self.x_max)
+
+    @property
+    def bottom_side(self) -> Side:
+        return Side(orientation=Side.Orientation.HORIZONTAL, low_endpoint=self.x_min,
+                    high_endpoint=self.x_max, fixed_coordinate=self.y_min)
+
+    @property
+    def top_side(self) -> Side:
+        return Side(orientation=Side.Orientation.HORIZONTAL, low_endpoint=self.x_min,
+                    high_endpoint=self.x_max, fixed_coordinate=self.y_max)
+
+    @property
+    def vertical_sides(self) -> tuple[Side, Side]:
+        return self.left_side, self.right_side
+
+    @property
+    def horizontal_sides(self) -> tuple[Side, Side]:
+        return self.bottom_side, self.top_side

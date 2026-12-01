@@ -1,0 +1,52 @@
+from .rectangle import Rectangle, Point, Side
+
+
+def corner_touch(ra: Rectangle, rb: Rectangle) -> Point | None:
+    """Return the point that the corners of two rectangles touch, if they do, or None
+
+    Safe to return early since it is comparing opposite corners of each rectangle, and a match
+    in any of them disqualifies the rest.
+    """
+    if ra.bottom_left_corner == rb.top_right_corner:
+        return ra.bottom_left_corner
+    if ra.top_left_corner == rb.bottom_right_corner:
+        return ra.top_left_corner
+    if ra.top_right_corner == rb.bottom_left_corner:
+        return ra.top_right_corner
+    if ra.bottom_right_corner == rb.top_left_corner:
+        return ra.bottom_right_corner
+    return None
+
+
+def side_intersection(vert: Side, horiz: Side) -> Point | None:
+    """Given a vertical side and horizontal side, return the point of intersection if it exists, or else return None
+
+    Uses a strict comparison because our definition of intersection excludes any point that is the end of a
+    side (that isn't a corner touch).
+    """
+
+    if (horiz.low_endpoint < vert.fixed_coordinate < horiz.high_endpoint
+            and vert.low_endpoint < horiz.fixed_coordinate < vert.high_endpoint):
+        return Point(vert.fixed_coordinate, horiz.fixed_coordinate)
+    return None
+
+
+def intersection(ra: Rectangle, rb: Rectangle) -> set[Point]:
+    """Return the intersection points, if any, of the two rectangles based on our definition of intersecting"""
+
+    corner = corner_touch(ra, rb)
+    if corner is not None:
+        # Opposite corners touching (e.g. a's top-right is b's bottom-left) means the
+        # rectangles lie diagonally apart, so they meet nowhere else.
+        return {corner}
+
+    intersect_points: set[Point] = set()
+    for vert_sides, horiz_sides in ((ra.vertical_sides, rb.horizontal_sides),
+                                    (rb.vertical_sides, ra.horizontal_sides)):
+        for vert_side in vert_sides:
+            for horiz_side in horiz_sides:
+                intersect_point = side_intersection(vert_side, horiz_side)
+                if intersect_point is not None:
+                    intersect_points.add(intersect_point)
+
+    return intersect_points
