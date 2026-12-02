@@ -65,15 +65,20 @@ def describe_adjacency(s: Adjacency) -> str:
             return f"sub-line along {where} (a's side lies within b's)"
 
 
-def report(a: Rectangle, b: Rectangle) -> str:
-    """Return the text listing every relation between a and b."""
-    lines: list[str] = []
-    points = intersection(a, b)
-    if points:
-        lines.append("Intersection: " +
-                     ", ".join(describe_point(p) for p in sorted(points, key=lambda p: (p.x, p.y))))
+def report(
+    intersection_points: set[Point],
+    contained: Containment | None,
+    adjacencies: set[Adjacency]
+) -> str:
+    """Return the text listing the relation results for rectangles a and b.
 
-    contained = containment(a, b)
+    Only formats the results it is given; computing them is relations.py's job.
+    """
+    lines: list[str] = []
+    if intersection_points:
+        lines.append("Intersection: " +
+                     ", ".join(describe_point(p) for p in sorted(intersection_points, key=lambda p: (p.x, p.y))))
+
     if contained == Containment.EQUAL:
         lines.append(
             "Containment: a and b are equal (each contains the other)")
@@ -82,12 +87,11 @@ def report(a: Rectangle, b: Rectangle) -> str:
     elif contained == Containment.B_CONTAINS_A:
         lines.append("Containment: b contains a")
 
-    adjacent = adjacency(a, b)
-    if adjacent:
+    if adjacencies:
         lines.append("Adjacency:")
-        for adj in sorted(adjacent, key=lambda s: (s.overlap.orientation.value,
-                                                   s.overlap.fixed_coordinate,
-                                                   s.overlap.low_endpoint)):
+        for adj in sorted(adjacencies, key=lambda s: (s.overlap.orientation.value,
+                                                      s.overlap.fixed_coordinate,
+                                                      s.overlap.low_endpoint)):
             lines.append("  " + describe_adjacency(adj))
 
     if not lines:
@@ -122,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     a, b = rectangles["a"], rectangles["b"]
 
-    print(report(a, b))
+    print(report(intersection(a, b), containment(a, b), adjacency(a, b)))
     if args.draw:
         print()
         print(draw(a, b))
