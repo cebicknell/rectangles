@@ -1,3 +1,12 @@
+"""The spec's three relations between two rectangles, a and b: intersection,
+containment and adjacency.
+
+The relations are not mutually exclusive; one pair can have all three. The
+plain geometry these rules build on lives in geometry.py. The full
+definitions, and the reasoning behind each, are in the README under
+"Relationship Definitions".
+"""
+
 from typing import TypeAlias
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -35,7 +44,12 @@ def side_intersection(vert: Segment, horiz: Segment) -> Point | None:
 
 
 def intersection(ra: Rectangle, rb: Rectangle) -> set[Point]:
-    """Return the intersection points, if any, of the two rectangles based on our definition of intersecting"""
+    """Return the points where the two rectangles' sides meet at exactly one
+    point, outside any stretch of side they share (those belong to adjacency()).
+
+    This happens in two cases: opposite corners touching, or a side of one
+    rectangle crossing through the middle of a side of the other.
+    """
 
     corner = corner_touch(ra, rb)
     if corner is not None:
@@ -62,7 +76,11 @@ class Containment(Enum):
 
 
 def containment(ra: Rectangle, rb: Rectangle) -> Containment | None:
-    """Return which rectangle contains the other, edges included, EQUAL if they are identical, or None"""
+    """Return which rectangle contains the other, EQUAL if they are identical, or None
+
+    Shared edges still count as contained. Equal rectangles, which contain
+    each other, are just marked equal.
+    """
 
     if ra == rb:
         return Containment.EQUAL
@@ -128,8 +146,14 @@ def side_adjacency(sa: Segment, sb: Segment) -> Adjacency | None:
 
 
 def adjacency(ra: Rectangle, rb: Rectangle) -> set[Adjacency]:
-    """Return the set of adjacent sides the rectangles have, including the kind
-    of adjacency for each. Empty if no adjacency.
+    """Return each stretch where a side of one rectangle lies along a side of
+    the other, with its kind (proper, sub-line or partial). Empty if none.
+
+    Sides that only touch at an endpoint are not adjacent since they have
+    no positive overlap.
+
+    Rectangles can still count as adjacent when they share a side overlap
+    and their interiors overlap, such as when one contains the other.
     """
     adjacencies: set[Adjacency] = set()
     for a_sides, b_sides in ((ra.vertical_sides, rb.vertical_sides),
