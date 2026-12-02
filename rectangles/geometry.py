@@ -22,6 +22,8 @@ class Segment:
 
     fixed_coordinate is the x of a vertical segment or the y of a horizontal segment.
     The segment runs from low_endpoint to high_endpoint along the other axis.
+    Creating a segment raises ValueError unless low_endpoint < high_endpoint,
+    so every Segment has a positive length.
 
     Used to represent rectangle sides and side overlaps.
     """
@@ -32,6 +34,11 @@ class Segment:
     low_endpoint: int
     high_endpoint: int
     fixed_coordinate: int
+
+    def __post_init__(self):
+        if self.low_endpoint >= self.high_endpoint:
+            raise ValueError(
+                "Low endpoint must be less than high endpoint (length must be positive)")
 
     @classmethod
     def vertical(cls, x: int, y_low: int, y_high: int) -> Self:

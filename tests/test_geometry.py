@@ -87,6 +87,18 @@ def test_rectangle_contains(inner: Rectangle, expected: bool):
     assert outer.contains(inner) == expected
 
 
+@pytest.mark.parametrize(
+    "low, high",
+    [
+        pytest.param(2, 2, id="zero-length"),
+        pytest.param(3, 1, id="endpoints-reversed"),
+    ]
+)
+def test_invalid_segment(low: int, high: int):
+    with pytest.raises(ValueError, match="length must be positive"):
+        Segment.vertical(x=0, y_low=low, y_high=high)
+
+
 # Both segments are on the line x = 0 unless the case says otherwise. Each
 # case is checked in both orders, since overlap should not depend on order.
 @pytest.mark.parametrize(
