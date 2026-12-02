@@ -88,16 +88,16 @@ def test_draw_base_cases():
     """
 
     from pathlib import Path
-    from main import describe_point, describe_shared_side
+    from main import describe_point, describe_adjacency
     from util import draw
     DRAWINGS_FILE = Path(__file__).parent / "base_case_drawings.txt"
 
     blocks: list[str] = []
     for case in BASE_CASES:
         points = sorted(case.intersection, key=lambda p: (p.x, p.y))
-        shared = sorted(case.adjacency, key=lambda s: (s.overlap.orientation.value,
-                                                       s.overlap.fixed_coordinate,
-                                                       s.overlap.low_endpoint))
+        adjacent = sorted(case.adjacency, key=lambda s: (s.overlap.orientation.value,
+                                                         s.overlap.fixed_coordinate,
+                                                         s.overlap.low_endpoint))
         lines: list[str] = [
             f"== {case.name} ==",
             f"a = {case.a}",
@@ -106,8 +106,8 @@ def test_draw_base_cases():
             "intersection: " + (", ".join(describe_point(p)
                                 for p in points) or "none"),
             f"containment: {case.containment.value if case.containment else 'none'}",
-            "adjacency:" + ("" if shared else " none"),
+            "adjacency:" + ("" if adjacent else " none"),
         ]
-        lines += ["  " + describe_shared_side(s) for s in shared]
+        lines += ["  " + describe_adjacency(adj) for adj in adjacent]
         blocks.append("\n".join(lines))
     DRAWINGS_FILE.write_text("\n\n".join(blocks) + "\n")

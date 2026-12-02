@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from rectangles import Point, Rectangle, Segment, Containment, AorB
+from rectangles import Point, Rectangle, Segment, Containment, Adjacency, SubLineAdjacency
 from relation_cases.relation_base_cases import Case
 
 V = Segment.Orientation.VERTICAL
@@ -87,13 +87,14 @@ def swap_containment(containment: Containment | None) -> Containment | None:
     return SWAPPED_CONTAINMENT[containment]
 
 
-SWAPPED_COVERED: dict[AorB, AorB] = {"a": "b", "b": "a"}
+SWAPPED_COVERS = {SubLineAdjacency.Covers.A_COVERS_B: SubLineAdjacency.Covers.B_COVERS_A,
+                  SubLineAdjacency.Covers.B_COVERS_A: SubLineAdjacency.Covers.A_COVERS_B}
 
 
-def swap_covered(covered: AorB | None) -> AorB | None:
-    if covered is None:
-        return None
-    return SWAPPED_COVERED[covered]
+def swap_adjacency(adjacency: Adjacency) -> Adjacency:
+    if isinstance(adjacency, SubLineAdjacency):
+        return SubLineAdjacency(adjacency.overlap, SWAPPED_COVERS[adjacency.covers])
+    return adjacency
 
 
 def swap_case(c: Case) -> Case:
@@ -105,7 +106,7 @@ def swap_case(c: Case) -> Case:
         b=c.a,
         containment=swap_containment(c.containment),
         adjacency=frozenset(
-            replace(s, covered=swap_covered(s.covered)) for s in c.adjacency),
+            swap_adjacency(s) for s in c.adjacency),
     )
 
 

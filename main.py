@@ -7,8 +7,9 @@ The first rectangle is called a and the second b in the output.
 import argparse
 import sys
 
-from rectangles import (AdjacencyKind, Containment, Point, Rectangle,
-                        Segment, SharedSide, adjacency, containment,
+from rectangles import (Adjacency, ProperAdjacency, PartialAdjacency,
+                        SubLineAdjacency, Containment, Point, Rectangle,
+                        Segment, adjacency, containment,
                         intersection)
 from util import draw
 
@@ -51,12 +52,17 @@ def describe_segment(s: Segment) -> str:
     return f"y = {s.fixed_coordinate}, from x = {s.low_endpoint} to x = {s.high_endpoint}"
 
 
-def describe_shared_side(s: SharedSide) -> str:
-    text = f"{s.kind.value.replace('_', '-')} along {describe_segment(s.overlap)}"
-    if s.kind == AdjacencyKind.SUB_LINE:
-        inner, outer = ("a", "b") if s.covered == "a" else ("b", "a")
-        text += f" ({inner}'s side lies within {outer}'s)"
-    return text
+def describe_adjacency(s: Adjacency) -> str:
+    where = describe_segment(s.overlap)
+    match s:
+        case ProperAdjacency():
+            return f"proper along {where}"
+        case PartialAdjacency():
+            return f"partial along {where}"
+        case SubLineAdjacency(covers=SubLineAdjacency.Covers.A_COVERS_B):
+            return f"sub-line along {where} (b's side lies within a's)"
+        case SubLineAdjacency():
+            return f"sub-line along {where} (a's side lies within b's)"
 
 
 def report(a: Rectangle, b: Rectangle) -> str:
@@ -76,13 +82,13 @@ def report(a: Rectangle, b: Rectangle) -> str:
     elif contained == Containment.B_CONTAINS_A:
         lines.append("Containment: b contains a")
 
-    shared = adjacency(a, b)
-    if shared:
+    adjacent = adjacency(a, b)
+    if adjacent:
         lines.append("Adjacency:")
-        for s in sorted(shared, key=lambda s: (s.overlap.orientation.value,
-                                               s.overlap.fixed_coordinate,
-                                               s.overlap.low_endpoint)):
-            lines.append("  " + describe_shared_side(s))
+        for adj in sorted(adjacent, key=lambda s: (s.overlap.orientation.value,
+                                                   s.overlap.fixed_coordinate,
+                                                   s.overlap.low_endpoint)):
+            lines.append("  " + describe_adjacency(adj))
 
     if not lines:
         return "Disjoint: no intersection, containment, or adjacency"

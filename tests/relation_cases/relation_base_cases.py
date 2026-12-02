@@ -23,7 +23,7 @@ to calculate the actual relationships between any axis-aligned rectangles is com
 on this math or generation. 
 """
 from dataclasses import dataclass
-from rectangles import Point, Rectangle, Segment, Containment, AdjacencyKind, SharedSide
+from rectangles import Point, Rectangle, Segment, Containment, Adjacency, PartialAdjacency, SubLineAdjacency, ProperAdjacency
 
 
 @dataclass(frozen=True)
@@ -36,7 +36,7 @@ class Case:
     b: Rectangle
     intersection: frozenset[Point]
     containment: Containment | None
-    adjacency: frozenset[SharedSide]
+    adjacency: frozenset[Adjacency]
 
 
 V = Segment.Orientation.VERTICAL
@@ -118,8 +118,8 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=2, high_endpoint=3,
-                       fixed_coordinate=2), AdjacencyKind.PARTIAL),
+            PartialAdjacency(Segment(V, low_endpoint=2, high_endpoint=3,
+                                     fixed_coordinate=2)),
         }),
     ),
     # (meets, starts) a's right side lies within b's left side, flush at the bottom.
@@ -130,8 +130,8 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=0, high_endpoint=2,
-                       fixed_coordinate=2), AdjacencyKind.SUB_LINE, covered="a"),
+            SubLineAdjacency(Segment(V, low_endpoint=0, high_endpoint=2,
+                                     fixed_coordinate=2), covers=SubLineAdjacency.Covers.B_COVERS_A),
         }),
     ),
     # (meets, during) a's right side lies within b's left side, away from both ends.
@@ -142,8 +142,8 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=1, high_endpoint=2,
-                       fixed_coordinate=2), AdjacencyKind.SUB_LINE, covered="a"),
+            SubLineAdjacency(Segment(V, low_endpoint=1, high_endpoint=2,
+                                     fixed_coordinate=2), covers=SubLineAdjacency.Covers.B_COVERS_A),
         }),
     ),
     # (meets, equals) a's right side and b's left side are identical.
@@ -154,8 +154,8 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
-                       fixed_coordinate=2), AdjacencyKind.PROPER),
+            ProperAdjacency(Segment(V, low_endpoint=0, high_endpoint=4,
+                                    fixed_coordinate=2)),
         }),
     ),
     # --- Overlapping, neither contains the other.
@@ -185,8 +185,8 @@ BASE_CASES = [
         intersection=frozenset({Point(2, 2)}),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(H, low_endpoint=2, high_endpoint=3,
-                       fixed_coordinate=0), AdjacencyKind.PARTIAL),
+            PartialAdjacency(Segment(H, low_endpoint=2, high_endpoint=3,
+                                     fixed_coordinate=0)),
         }),
     ),
     # (overlaps, during) a pokes into b through b's left side.
@@ -206,10 +206,10 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(H, low_endpoint=2, high_endpoint=3,
-                       fixed_coordinate=0), AdjacencyKind.PARTIAL),
-            SharedSide(Segment(H, low_endpoint=2, high_endpoint=3,
-                       fixed_coordinate=4), AdjacencyKind.PARTIAL),
+            PartialAdjacency(Segment(H, low_endpoint=2, high_endpoint=3,
+                                     fixed_coordinate=0)),
+            PartialAdjacency(Segment(H, low_endpoint=2, high_endpoint=3,
+                                     fixed_coordinate=4)),
         }),
     ),
     # (starts, started_by) Tall a and wide b share the bottom-left corner, forming an L.
@@ -220,10 +220,10 @@ BASE_CASES = [
         intersection=frozenset({Point(2, 2)}),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=0, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="b"),
-            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
+            SubLineAdjacency(Segment(V, low_endpoint=0, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.A_COVERS_B),
+            SubLineAdjacency(Segment(H, low_endpoint=0, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.B_COVERS_A),
         }),
     ),
     # (starts, contains) Wide b crosses tall a, flush with a's left side.
@@ -234,8 +234,8 @@ BASE_CASES = [
         intersection=frozenset({Point(2, 1), Point(2, 2)}),
         containment=None,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=1, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="b"),
+            SubLineAdjacency(Segment(V, low_endpoint=1, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.A_COVERS_B),
         }),
     ),
     # (during, contains) Tall a and wide b cross like a plus sign.
@@ -257,10 +257,10 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=0, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
-            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
+            SubLineAdjacency(Segment(V, low_endpoint=0, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.B_COVERS_A),
+            SubLineAdjacency(Segment(H, low_endpoint=0, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.B_COVERS_A),
         }),
     ),
     # (starts, during) a touches b's left side only.
@@ -271,8 +271,8 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=1, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
+            SubLineAdjacency(Segment(V, low_endpoint=1, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.B_COVERS_A),
         }),
     ),
     # (starts, equals) a touches b's left, bottom and top sides.
@@ -283,12 +283,12 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
-                       fixed_coordinate=0), AdjacencyKind.PROPER),
-            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
-            SharedSide(Segment(H, low_endpoint=0, high_endpoint=2,
-                       fixed_coordinate=4), AdjacencyKind.SUB_LINE, covered="a"),
+            ProperAdjacency(Segment(V, low_endpoint=0, high_endpoint=4,
+                                    fixed_coordinate=0)),
+            SubLineAdjacency(Segment(H, low_endpoint=0, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.B_COVERS_A),
+            SubLineAdjacency(Segment(H, low_endpoint=0, high_endpoint=2,
+                                     fixed_coordinate=4), covers=SubLineAdjacency.Covers.B_COVERS_A),
         }),
     ),
     # (during, during) a is inside b without touching it.
@@ -308,10 +308,10 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.B_CONTAINS_A,
         adjacency=frozenset({
-            SharedSide(Segment(H, low_endpoint=1, high_endpoint=2,
-                       fixed_coordinate=0), AdjacencyKind.SUB_LINE, covered="a"),
-            SharedSide(Segment(H, low_endpoint=1, high_endpoint=2,
-                       fixed_coordinate=4), AdjacencyKind.SUB_LINE, covered="a"),
+            SubLineAdjacency(Segment(H, low_endpoint=1, high_endpoint=2,
+                                     fixed_coordinate=0), covers=SubLineAdjacency.Covers.B_COVERS_A),
+            SubLineAdjacency(Segment(H, low_endpoint=1, high_endpoint=2,
+                                     fixed_coordinate=4), covers=SubLineAdjacency.Covers.B_COVERS_A),
         }),
     ),
     # --- Equal.
@@ -323,14 +323,14 @@ BASE_CASES = [
         intersection=frozenset(),
         containment=Containment.EQUAL,
         adjacency=frozenset({
-            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
-                       fixed_coordinate=0), AdjacencyKind.PROPER),
-            SharedSide(Segment(H, low_endpoint=0, high_endpoint=4,
-                       fixed_coordinate=0), AdjacencyKind.PROPER),
-            SharedSide(Segment(H, low_endpoint=0, high_endpoint=4,
-                       fixed_coordinate=4), AdjacencyKind.PROPER),
-            SharedSide(Segment(V, low_endpoint=0, high_endpoint=4,
-                       fixed_coordinate=4), AdjacencyKind.PROPER),
+            ProperAdjacency(Segment(V, low_endpoint=0, high_endpoint=4,
+                                    fixed_coordinate=0)),
+            ProperAdjacency(Segment(H, low_endpoint=0, high_endpoint=4,
+                                    fixed_coordinate=0)),
+            ProperAdjacency(Segment(H, low_endpoint=0, high_endpoint=4,
+                                    fixed_coordinate=4)),
+            ProperAdjacency(Segment(V, low_endpoint=0, high_endpoint=4,
+                                    fixed_coordinate=4)),
         }),
     ),
 ]

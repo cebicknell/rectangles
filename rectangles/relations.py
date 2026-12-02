@@ -1,6 +1,6 @@
-from typing import Literal, TypeAlias
+from typing import TypeAlias
 from dataclasses import dataclass
-from enum import Enum
+from enum import Enum, auto
 from .geometry import Rectangle, Point, Segment
 
 
@@ -73,41 +73,45 @@ def containment(ra: Rectangle, rb: Rectangle) -> Containment | None:
     return None
 
 
-class AdjacencyKind(Enum):
-    PROPER = "proper"
-    SUB_LINE = "sub_line"
-    PARTIAL = "partial"
+@dataclass(frozen=True)
+class ProperAdjacency:
+    """Two sides lie exactly on top of each other. The overlap is equal to the sides."""
 
-
-AorB: TypeAlias = Literal["a", "b"]
+    overlap: Segment
 
 
 @dataclass(frozen=True)
-class SharedSide:
+class SubLineAdjacency:
+    """One rectangle's side in the adjacency is fully covered by the other's
+    The overlap is the shorter of the two.
+    """
+    class Covers(Enum):
+        A_COVERS_B = auto()  # b's side lies entirely within a's
+        B_COVERS_A = auto()  # a's side lies entirely within b's
+
     overlap: Segment
-    kind: AdjacencyKind
-    # Sub-line only: "a" or "b", whichever rectangle's side lies entirely
-    # within the other's side. None for proper and partial.
-    covered: AorB | None = None
-
-    def __post_init__(self):
-        if self.kind == AdjacencyKind.SUB_LINE:
-            if self.covered is None:
-                raise ValueError(
-                    "Sub-line adjacency must have a non-None covered field")
-        else:
-            if self.covered is not None:
-                raise ValueError(
-                    "Non Sub-line adjacency must have a None covered field")
+    covers: Covers
 
 
-def side_share(sa: Segment, sb: Segment) -> SharedSide | None:
-    """Return how two sides share a stretch of line, or None if they don't.
+@dataclass(frozen=True)
+class PartialAdjacency:
+    """The sides in the adjacency overlap, but each one extends past the other's end
+    The overlap is the section they share.
+    """
+    overlap: Segment
 
-    The overlap is the part of the line both sides cover. The AdjacencyKind
-    comes from if the overlap segment equals both sides (proper), one side (sub-line,
-    and that side is "covered"), or neither side (partial), with no overlap meaning
-    no adjancency.
+
+Adjacency: TypeAlias = ProperAdjacency | SubLineAdjacency | PartialAdjacency
+
+
+def side_adjacency(sa: Segment, sb: Segment) -> Adjacency | None:
+    """Return where two sides overlap and the kind of adjacency that makes, or
+    None if they don't overlap.
+
+    The kind depends on how much of each side the overlap covers:
+    - proper: all of both sides.
+    - sub-line: all of one side, which is the one being covered.
+    - partial: all of neither side.
     """
 
     side_overlap = sa.overlap(sb)
@@ -115,25 +119,25 @@ def side_share(sa: Segment, sb: Segment) -> SharedSide | None:
         return None
 
     if side_overlap == sa and side_overlap == sb:
-        return SharedSide(side_overlap, AdjacencyKind.PROPER)
+        return ProperAdjacency(side_overlap)
     if side_overlap == sa:
-        return SharedSide(side_overlap, AdjacencyKind.SUB_LINE, covered="a")
+        return SubLineAdjacency(side_overlap, covers=SubLineAdjacency.Covers.B_COVERS_A)
     if side_overlap == sb:
-        return SharedSide(side_overlap, AdjacencyKind.SUB_LINE, covered="b")
-    return SharedSide(side_overlap, AdjacencyKind.PARTIAL)
+        return SubLineAdjacency(side_overlap, covers=SubLineAdjacency.Covers.A_COVERS_B)
+    return PartialAdjacency(side_overlap)
 
 
-def adjacency(ra: Rectangle, rb: Rectangle) -> set[SharedSide]:
-    """Return the set of shared sides the rectangles have, including the kind
+def adjacency(ra: Rectangle, rb: Rectangle) -> set[Adjacency]:
+    """Return the set of adjacent sides the rectangles have, including the kind
     of adjacency for each. Empty if no adjacency.
     """
-    shared_sides: set[SharedSide] = set()
+    adjacencies: set[Adjacency] = set()
     for a_sides, b_sides in ((ra.vertical_sides, rb.vertical_sides),
                              (ra.horizontal_sides, rb.horizontal_sides)):
         for a_side in a_sides:
             for b_side in b_sides:
-                share = side_share(a_side, b_side)
-                if share is not None:
-                    shared_sides.add(share)
+                adj = side_adjacency(a_side, b_side)
+                if adj is not None:
+                    adjacencies.add(adj)
 
-    return shared_sides
+    return adjacencies
